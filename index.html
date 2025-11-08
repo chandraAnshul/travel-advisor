@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ask A Human – Travel Advisor</title>
+    <style>
+      /* ---------- Base Theme ---------- */
+      :root {
+        --bg: #fffcf7;
+        --button: #f5c896;
+        --button-hover: #de8c4d;
+        --text: #2f2f2f;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        text-align: center;
+      }
+
+      h1 {
+        font-family: "Playfair Display", serif;
+        font-size: 2.4rem;
+        margin-bottom: 0.5rem;
+      }
+
+      p.subtitle {
+        font-size: 1.1rem;
+        color: #6b6b6b;
+        margin-bottom: 2rem;
+      }
+
+      textarea {
+        width: 90%;
+        max-width: 550px;
+        height: 120px;
+        border: 2px solid var(--button);
+        border-radius: 16px;
+        padding: 12px;
+        font-size: 1rem;
+        resize: none;
+        outline: none;
+        transition: all 0.2s ease;
+      }
+
+      textarea:focus {
+        border-color: var(--button-hover);
+        box-shadow: 0 0 4px var(--button-hover);
+      }
+
+      button {
+        background-color: var(--button-hover);
+        color: white;
+        border: none;
+        border-radius: 16px;
+        padding: 12px 32px;
+        font-size: 1rem;
+        margin-top: 1rem;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      button:hover {
+        background-color: #c6763f;
+      }
+
+      .slogan {
+        font-style: italic;
+        font-size: 0.9rem;
+        color: #6b6b6b;
+        margin-top: 1.5rem;
+      }
+
+      /* ---------- Modal ---------- */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        background: white;
+        border-radius: 20px;
+        padding: 24px;
+        width: 90%;
+        max-width: 400px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .modal-content h2 {
+        margin-top: 0;
+      }
+
+      .modal-content input {
+        width: 90%;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 1rem;
+        margin: 10px 0;
+        outline: none;
+      }
+
+      .modal-content input:focus {
+        border-color: var(--button-hover);
+      }
+
+      .close-btn {
+        background: none;
+        color: #666;
+        border: none;
+        margin-top: 10px;
+        cursor: pointer;
+        font-size: 0.9rem;
+      }
+
+      .close-btn:hover {
+        text-decoration: underline;
+      }
+
+      footer {
+        position: absolute;
+        bottom: 15px;
+        font-size: 0.75rem;
+        color: #777;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Real People. Real Travel Advice.</h1>
+      <p class="subtitle">No AI. No generic answers. Just thoughtful replies from real travelers.</p>
+
+      <textarea id="question" placeholder="Ask your travel question here..."></textarea>
+      <br />
+      <button id="askBtn">Ask Now</button>
+
+      <p class="slogan">"We take time, but deliver."</p>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal" id="contactModal">
+      <div class="modal-content">
+        <h2>Ping me when ready</h2>
+        <p>Enter your email or WhatsApp number. We'll notify you once your personalized reply is ready.</p>
+
+        <input type="text" id="contactInfo" placeholder="Email or WhatsApp number" />
+        <button id="sendBtn">Get My Reply</button>
+        <br />
+        <button class="close-btn" id="closeModal">Cancel</button>
+      </div>
+    </div>
+
+    <footer>© 2025 Ask A Human — Built for travelers, not machines.</footer>
+
+    <script type="module">
+        // Import Firebase SDKs
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+      
+        // Your Firebase Config (from Firebase Console)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBKjzfJJ09ad0M9Dg70wy8N6sOEbbg1_tw",
+            authDomain: "traveladvisor-9d648.firebaseapp.com",
+            projectId: "traveladvisor-9d648",
+            storageBucket: "traveladvisor-9d648.firebasestorage.app",
+            messagingSenderId: "333439397881",
+            appId: "1:333439397881:web:cf6c9dea899226d4299728",
+            measurementId: "G-NMXWC7T4GB"
+            };
+      
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+      
+        // DOM elements
+        const askBtn = document.getElementById("askBtn");
+        const modal = document.getElementById("contactModal");
+        const closeModal = document.getElementById("closeModal");
+        const sendBtn = document.getElementById("sendBtn");
+      
+        let currentQuestion = "";
+      
+        askBtn.addEventListener("click", () => {
+          const question = document.getElementById("question").value.trim();
+          if (!question) {
+            alert("Please enter your travel question before submitting!");
+            return;
+          }
+          currentQuestion = question;
+          modal.style.display = "flex";
+        });
+      
+        closeModal.addEventListener("click", () => {
+          modal.style.display = "none";
+        });
+      
+        sendBtn.addEventListener("click", async () => {
+          const contact = document.getElementById("contactInfo").value.trim();
+          if (!contact) {
+            alert("Please enter your email or WhatsApp number.");
+            return;
+          }
+      
+          try {
+            // Save to Firestore
+            await addDoc(collection(db, "travel_queries"), {
+              question: currentQuestion,
+              contact: contact,
+              createdAt: serverTimestamp(),
+              status: "pending"
+            });
+      
+            alert("Thanks! We'll ping you once your reply is ready.");
+            modal.style.display = "none";
+            document.getElementById("question").value = "";
+            document.getElementById("contactInfo").value = "";
+          } catch (e) {
+            console.error("Error saving data: ", e);
+            alert("Oops! Something went wrong. Please try again.");
+          }
+        });
+      </script>
+      
+  </body>
+</html>
